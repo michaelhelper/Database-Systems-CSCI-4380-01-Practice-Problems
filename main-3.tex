@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+
+\title{Database Systems, CSCI 4380-01
+Homework #1 Practice Problem for Question 1}
+\author{Michael H.}
+
+\begin{document}
+\raggedright % This aligns all text to the left
+\maketitle
+
+{\bf Question 1 [48 points].}  Write the following queries using
+relational algebra. You may use any valid relational algebra
+expression, break into multiple steps as needed. However, please make
+sure that your answers are well-formatted and are easily
+readable. Also, pay attention to the attributes required in the
+output!
+\\
+$\nb$
+\\
+\textbf{a.} Find the first and last names of the passenger(s) who purchased the most expensive ticket for any flight between the city of New York and the city of London.
+\\
+\textbf{Answer:}
+\\
+First we get the Airport codes for New York (city) and London and represent with T1 and T2 respectively.
+\\
+$$ \rho_{T1(newyorkCodes)}(\pi_{Code}(\sigma_{City = 'New York'}(Airports))) $$
+$$ \rho_{T2(londonCodes)}(\pi_{Code}(\sigma_{City = 'London'}(Airports))) $$
+\\
+We need flights from New York (city) to London and flights from London to New York (city) which we represent with T3 and T4. We then take the union of these sets to get all relevant flights which is represented with T5
+\\
+$$ T3 = (Flights \bowtie_{DepartureAirportCode = newyorkCodes} T1) \bowtie_{ArrivalAirportCode = londonCodes} T2 $$
+$$ T4 = (Flights \bowtie_{DepartureAirportCode = londonCodes} T2) \bowtie_{ArrivalAirportCode = newyorkCodes} T1 $$
+$$ T5 = T3 \cup T4 $$
+\\
+To get the ticket price for each relevant flight, we join our set t5 with the Ticket flight relation and project the relevant information Ticket No and Amount so we know how much the ticket costs, and so we can access the passenger information related to the ticket in the future.
+\\
+$$ T6 = \pi_{TicketNo, Amount}(TicketFlights \bowtie T5) $$
+\\
+Since we do not have access to a max() function we first must find all non-maximum tickets. We compare the set of tickets against itself to find any ticket that is cheaper than another ticket in the set. To do this we first rename Ticket and Amount and then find the cross product where one a.amount is less than b.amount and then project out the non max tickets and rename to TicketNo for later comparisons.
+\\
+$$ \rho_{A(TicketNo.a, Amount.a)}(T6) $$
+$$ \rho_{B(TicketNo.b, Amount.b)}(T6) $$
+$$ \rho_{T7(TicketNo)}(\pi_{TicketNo.a}(\sigma_{Amount.a < Amount.b}(A \times B))) $$
+\\
+We subtract the set of cheaper tickets T7 from the full set of relevant tickets T6. What remains is relevant, the tickets(s) with highest price.
+\\
+$$ T8 = \pi_{TicketNo}(T6) - T7 $$
+\\
+We join the  ticket numbers of the most expensive ticket(s) T8 with the Tickets relation to find the PassengerId and then with the Passengers relation to get the names of the passengers which we then project.
+\\
+$$ \pi_{FirstName, LastName}(Passengers \bowtie (Tickets \bowtie T8)) $$
+\end{document}
